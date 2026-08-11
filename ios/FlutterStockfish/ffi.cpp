@@ -52,7 +52,13 @@ int stockfish_main()
 
 ssize_t stockfish_stdin_write(char *data)
 {
-  return write(PARENT_WRITE_FD, data, strlen(data));
+  size_t len = strlen(data);
+  if (len > 0 && data[len - 1] != '\n') {
+    ssize_t res = write(PARENT_WRITE_FD, data, len);
+    if (res < 0) return res;
+    return write(PARENT_WRITE_FD, "\n", 1);
+  }
+  return write(PARENT_WRITE_FD, data, len);
 }
 
 char *stockfish_stdout_read()
