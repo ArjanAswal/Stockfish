@@ -5,6 +5,9 @@ add_link_options(-Wl,-z,max-page-size=16384)
 add_link_options(-Wl,-z,common-page-size=16384)
 
 file(GLOB_RECURSE cppPaths "../ios/Stockfish/src/*.cpp")
+# Stockfish's multi-arch "universal" binary entry points have their own main();
+# the plugin builds a single target per ABI.
+list(FILTER cppPaths EXCLUDE REGEX ".*/universal/.*")
 add_library(
   stockfish
   SHARED
@@ -26,5 +29,4 @@ else()
   endif()
 endif()
 
-file(DOWNLOAD https://tests.stockfishchess.org/api/nn/nn-c288c895ea92.nnue ${CMAKE_BINARY_DIR}/nn-c288c895ea92.nnue)
-file(DOWNLOAD https://tests.stockfishchess.org/api/nn/nn-37f18f62d772.nnue ${CMAKE_BINARY_DIR}/nn-37f18f62d772.nnue)
+file(DOWNLOAD https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue ${CMAKE_BINARY_DIR}/nn-1a298aa575a0.nnue)

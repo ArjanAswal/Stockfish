@@ -67,3 +67,7 @@
 ## [1.8.1] - 3 February 2026
 
 * Fix Stockfish 18 release
+
+## [1.9.0] - 30 November 2026
+
+* Update to Stockfish 19
