@@ -17,7 +17,7 @@ Pod::Spec.new do |s|
   s.source = { :git => pubspec['repository'], :tag => s.version.to_s }
   s.source_files = 'Classes/**/*', 'FlutterStockfish/*', 'Stockfish/src/**/*'
   s.public_header_files = 'Classes/**/*.h'
-  s.exclude_files = 'Stockfish/src/incbin/UNLICENCE'
+  s.exclude_files = 'Stockfish/src/incbin/UNLICENCE', 'Stockfish/src/universal/**/*'
   s.dependency 'Flutter'
   s.platform = :ios, '12.0'
   s.ios.deployment_target  = '12.0'
@@ -31,12 +31,7 @@ Pod::Spec.new do |s|
     {
       :execution_position => :before_compile,
       :name => 'Download nnue',
-      :script => "cd \"${PODS_TARGET_SRCROOT}/Stockfish/src\" && [ -e 'nn-c288c895ea92.nnue' ] || curl --location --remote-name 'https://tests.stockfishchess.org/api/nn/nn-c288c895ea92.nnue'"
-    },
-    {
-      :execution_position => :before_compile,
-      :name => 'Download small nnue',
-      :script => "cd \"${PODS_TARGET_SRCROOT}/Stockfish/src\" && [ -e 'nn-37f18f62d772.nnue' ] || curl --location --remote-name 'https://tests.stockfishchess.org/api/nn/nn-37f18f62d772.nnue'"
+      :script => "cd \"${PODS_TARGET_SRCROOT}/Stockfish/src\" && [ -e 'nn-1a298aa575a0.nnue' ] || curl --location --remote-name 'https://tests.stockfishchess.org/api/nn/nn-1a298aa575a0.nnue'"
     },
   ]
   s.xcconfig = {
