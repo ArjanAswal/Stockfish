@@ -66,6 +66,7 @@ class UCIEngine {
     void bench(std::istream& args);
     void benchmark(std::istream& args);
     void position(std::istringstream& is);
+    void refuse_position();
     void setoption(std::istringstream& is);
     u64  perft(const Search::LimitsType&);
 
@@ -76,7 +77,18 @@ class UCIEngine {
 
     void init_search_update_listeners();
 
-    [[noreturn]] void terminate_on_critical_error(const std::string& message);
+    // This engine runs inside the host app's process (Flutter plugin), where
+    // the official build's std::exit(1) on a refused command closes the whole
+    // app. A refused command is reported with the same info string instead,
+    // and the engine stays usable: see uci.cpp.
+    void report_critical_error(const std::string& message);
+
+    // Set by a refused `position` (the start position is set up instead) and
+    // cleared by the next accepted one. While set, `go` searches nothing.
+    bool positionRefused = false;
+
+    // Set by a `go` argument that cannot be read.
+    bool limitsRefused = false;
 };
 
 }  // namespace Stockfish

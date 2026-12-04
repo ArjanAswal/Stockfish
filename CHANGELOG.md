@@ -71,3 +71,10 @@
 ## [1.9.0] - 30 November 2026
 
 * Update to Stockfish 19
+* A command Stockfish 19 refuses no longer ends the app: the engine runs in
+  the app's process, where its `std::exit(1)` closed the whole app. It still
+  prints `info string CRITICAL ERROR: ...`, then answers `go` with
+  `bestmove (none)` until the next valid `position`
+* Include the upstream fix for deep recursion after sf_19
+  (official-stockfish/Stockfish@1548538, #7156): the released engine could
+  stop printing for minutes on some positions

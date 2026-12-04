@@ -149,7 +149,8 @@ void UCIEngine::loop() {
         {
             if (auto err = engine.flip())
             {
-                terminate_on_critical_error(err->what());
+                report_critical_error(err->what());
+                refuse_position();
             }
         }
         else if (token == "bench")
@@ -229,7 +230,11 @@ Search::LimitsType UCIEngine::parse_limits(std::istream& is) {
             limits.ponderMode = true;
 
         if (is.fail())
-            terminate_on_critical_error("Invalid argument for '" + token + "'");
+        {
+            report_critical_error("Invalid argument for '" + token + "'");
+            limitsRefused = true;
+            break;
+        }
     }
 
     return limits;
@@ -237,7 +242,18 @@ Search::LimitsType UCIEngine::parse_limits(std::istream& is) {
 
 void UCIEngine::go(std::istringstream& is) {
 
+    limitsRefused             = false;
     Search::LimitsType limits = parse_limits(is);
+
+    // A refused position or `go` argument: answer at once without searching,
+    // as for a position without legal moves, so the host is never left
+    // waiting for a bestmove.
+    if (positionRefused || limitsRefused)
+    {
+        engine.wait_for_search_finished();
+        on_bestmove("(none)", "");
+        return;
+    }
 
     if (limits.perft)
         perft(limits);
@@ -488,7 +504,10 @@ void UCIEngine::setoption(std::istringstream& is) {
 u64 UCIEngine::perft(const Search::LimitsType& limits) {
     auto result = engine.perft(engine.fen(), limits.perft, engine.get_options()["UCI_Chess960"]);
     if (auto err = std::get_if<PositionSetError>(&result))
-        terminate_on_critical_error(err->what());
+    {
+        report_critical_error(err->what());
+        return 0;
+    }
 
     auto nodes = std::get<u64>(result);
     sync_cout << "\nNodes searched: " << nodes << "\n" << sync_endl;
@@ -523,8 +542,18 @@ void UCIEngine::position(std::istringstream& is) {
     auto err = engine.set_position(fen, moves);
     if (err.has_value())
     {
-        terminate_on_critical_error(err->what());
+        report_critical_error(err->what());
+        refuse_position();
+        return;
     }
+    positionRefused = false;
+}
+
+// Position::set has already cleared the position it could not set up: start
+// over from a legal one, and search nothing until the next accepted position.
+void UCIEngine::refuse_position() {
+    engine.set_position(StartFEN, {});
+    positionRefused = true;
 }
 
 namespace {
@@ -694,11 +723,10 @@ void UCIEngine::on_bestmove(std::string_view bestmove, std::string_view ponder) 
     std::cout << sync_endl;
 }
 
-void UCIEngine::terminate_on_critical_error(const std::string& message) {
+void UCIEngine::report_critical_error(const std::string& message) {
     sync_cout << "info string CRITICAL ERROR: Command `" << currentCmd
               << "` failed. Reason: " << message << '\n'
               << sync_endl;
-    std::exit(1);
 }
 
 }  // namespace Stockfish
